@@ -2,7 +2,7 @@ $ErrorActionPreference = "Stop"
 
 $TeamLabel = "Rockaway Ventures"
 $McpName = "rockaway-ventures"
-$McpUrl = "http://100.102.180.108:8789/rockaway-ventures/mcp"
+$McpUrl = "http://clawdbot--mac-mini.taild9e247.ts.net:8789/rockaway-ventures/mcp"
 $QmdMcpName = "rockaway-ventures-qmd"
 $QmdMcpUrl = "https://clawdbot--mac-mini.taild9e247.ts.net:8445/mcp"
 $TokenEnv = "ROCKAWAY_VENTURES_MCP_TOKEN"
