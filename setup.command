@@ -3,7 +3,7 @@ set -euo pipefail
 
 TEAM_LABEL="Rockaway Ventures"
 MCP_NAME="rockaway-ventures"
-MCP_URL="http://100.102.180.108:8789/rockaway-ventures/mcp"
+MCP_URL="http://clawdbot--mac-mini.taild9e247.ts.net:8789/rockaway-ventures/mcp"
 QMD_MCP_NAME="rockaway-ventures-qmd"
 QMD_MCP_URL="https://clawdbot--mac-mini.taild9e247.ts.net:8445/mcp"
 TOKEN_ENV="ROCKAWAY_VENTURES_MCP_TOKEN"
