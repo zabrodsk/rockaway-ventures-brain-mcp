@@ -37,6 +37,17 @@ Default retrieval order:
 
 Never write to the brain. Never print or store secrets.
 
+## Latency Budget
+
+For normal user questions, optimize for the first useful sourced answer, not exhaustive investigation.
+
+- Target one QMD query and up to 3 bounded `get` calls.
+- Use a second QMD query only when the first query misses the asked entity, returns no current/source-backed result, or surfaces a contradiction that blocks the answer.
+- Stop after 2 QMD queries and 5 total source reads unless the user explicitly asks for a deep dive.
+- Do not open historical/background pages just to be thorough when current snippets already answer the question; state the caveat and answer.
+- Do not use web search for Ventures-brain answers unless the user explicitly asks for public verification or the internal source cannot identify an external entity. If web search is necessary, keep it to one search after the internal brain answer is drafted.
+- Avoid `multi_get` unless the pattern is exact and narrowly targets one known source; otherwise use bounded `get`.
+
 ## Answer Style
 
 Give a plain-language answer. Mention confidence when useful. Keep sources short: page titles or slugs are enough unless the user asks for a fuller source trail.
