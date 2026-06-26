@@ -1,3 +1,7 @@
 .DS_Store
 *.log
 tmp/
+.bench/
+.cache/
+__pycache__/
+*.pyc
