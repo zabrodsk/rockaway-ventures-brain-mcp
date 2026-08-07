@@ -1,0 +1,16 @@
+{
+  "name": "rockaway-ventures-brain",
+  "owner": {
+    "name": "Rockaway Ventures"
+  },
+  "metadata": {
+    "description": "Private Rockaway Ventures agent plugins"
+  },
+  "plugins": [
+    {
+      "name": "rockaway-ventures-brain",
+      "description": "Search the private, read-only Rockaway Ventures brain.",
+      "source": "./"
+    }
+  ]
+}

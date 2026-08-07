@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "rockaway-ventures-brain",
+  "version": "1.0.0",
+  "description": "Search the private, read-only Rockaway Ventures brain through team-scoped MCP services.",
+  "author": {
+    "name": "Rockaway Ventures",
+    "url": "https://www.rockawayventures.com"
+  },
+  "homepage": "https://github.com/zabrodsk/rockaway-ventures-brain-mcp",
+  "repository": "https://github.com/zabrodsk/rockaway-ventures-brain-mcp",
+  "license": "Proprietary",
+  "keywords": ["rockaway", "ventures", "brain", "memory", "search", "mcp"]
+}

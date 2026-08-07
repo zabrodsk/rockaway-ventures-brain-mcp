@@ -1,0 +1,13 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "rockaway-ventures": {
+      "type": "streamable-http",
+      "url": "https://clawdbot--mac-mini.taild9e247.ts.net:8447/mcp"
+    },
+    "rockaway-ventures-qmd": {
+      "type": "streamable-http",
+      "url": "https://clawdbot--mac-mini.taild9e247.ts.net:8445/mcp"
+    }
+  }
+}

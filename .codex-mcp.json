@@ -1,0 +1,10 @@
+{
+  "mcp_servers": {
+    "rockaway-ventures": {
+      "url": "https://clawdbot--mac-mini.taild9e247.ts.net:8447/mcp"
+    },
+    "rockaway-ventures-qmd": {
+      "url": "https://clawdbot--mac-mini.taild9e247.ts.net:8445/mcp"
+    }
+  }
+}

@@ -26,14 +26,27 @@ Then use the `rockaway-ventures` MCP for canonical page expansion, links, backli
 
 Default retrieval order:
 
-1. Call `rockaway-ventures-qmd.status` if connection/index state is uncertain.
-2. Call `rockaway-ventures-qmd.query` with `collections: ["rockaway-ventures"]`; use both exact keywords and natural-language intent when useful.
-3. Call `rockaway-ventures-qmd.get` for the best source before answering factual questions.
-4. Call `rockaway-ventures.get_page` for the strongest matching canonical slugs when full detail is useful.
-5. Use `rockaway-ventures.get_links` and `rockaway-ventures.get_backlinks` only when relationship context matters.
-6. Use `rockaway-ventures.memory_lookup` only as a GBrain fallback if native QMD is unavailable or weak.
+1. Do not call `rockaway-ventures-qmd.status` for normal questions. Call it only once when a QMD call fails, connection/index state is genuinely uncertain, or the user is troubleshooting setup.
+2. Call `rockaway-ventures-qmd.query` with `collections: ["rockaway-ventures"]`; keep `limit` small, usually 5 to 8, and `candidateLimit` around 8 to 12.
+3. For exact company/person/deal lookups, use a `lex` query first plus a `vec` intent query, and set `rerank: false` for the fast path. Leave rerank enabled only for ambiguous thematic recall where the first snippets are weak.
+4. Use QMD snippets first. Call `rockaway-ventures-qmd.get` only for the top 1 to 3 sources that need extra factual support; keep reads bounded with `maxLines` when a short source excerpt is enough.
+5. Call `rockaway-ventures.get_page` only when QMD snippets/source excerpts are insufficient, multiple entities are ambiguous, the user asks for detail, or a canonical full page is needed.
+6. Use `rockaway-ventures.get_links` and `rockaway-ventures.get_backlinks` only when relationship context matters.
+7. Use `rockaway-ventures.memory_lookup` only as a GBrain fallback if native QMD is unavailable or weak.
+8. Within one user request, remember repeated QMD docids and GBrain slugs you already fetched; do not fetch the same source twice.
 
-Never write to the brain. Never print or store bearer tokens.
+Never write to the brain. Never print or store secrets.
+
+## Latency Budget
+
+For normal user questions, optimize for the first useful sourced answer, not exhaustive investigation.
+
+- Target one QMD query and up to 3 bounded `get` calls.
+- Use a second QMD query only when the first query misses the asked entity, returns no current/source-backed result, or surfaces a contradiction that blocks the answer.
+- Stop after 2 QMD queries and 5 total source reads unless the user explicitly asks for a deep dive.
+- Do not open historical/background pages just to be thorough when current snippets already answer the question; state the caveat and answer.
+- Do not use web search for Ventures-brain answers unless the user explicitly asks for public verification or the internal source cannot identify an external entity. If web search is necessary, keep it to one search after the internal brain answer is drafted.
+- Avoid `multi_get` unless the pattern is exact and narrowly targets one known source; otherwise use bounded `get`.
 
 ## Answer Style
 
