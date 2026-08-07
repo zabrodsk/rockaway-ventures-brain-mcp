@@ -2,10 +2,9 @@ $ErrorActionPreference = "Stop"
 
 $TeamLabel = "Rockaway Ventures"
 $McpName = "rockaway-ventures"
-$McpUrl = "http://clawdbot--mac-mini.taild9e247.ts.net:8789/rockaway-ventures/mcp"
+$McpUrl = "https://clawdbot--mac-mini.taild9e247.ts.net:8447/mcp"
 $QmdMcpName = "rockaway-ventures-qmd"
 $QmdMcpUrl = "https://clawdbot--mac-mini.taild9e247.ts.net:8445/mcp"
-$TokenEnv = "ROCKAWAY_VENTURES_MCP_TOKEN"
 $SkillName = "rockaway-ventures-brain"
 $SkillRawUrl = "https://raw.githubusercontent.com/zabrodsk/rockaway-ventures-brain-mcp/main/skills/rockaway-ventures-brain/SKILL.md"
 
@@ -27,37 +26,6 @@ function Invoke-NativeQuiet {
   } finally {
     $ErrorActionPreference = $PreviousErrorActionPreference
   }
-}
-
-function Set-CodexMcpConfig {
-  param(
-    [string]$ServerName,
-    [string]$Url,
-    [string]$EnvVar
-  )
-
-  $CodexDir = Join-Path $HOME ".codex"
-  $ConfigPath = Join-Path $CodexDir "config.toml"
-  New-Item -ItemType Directory -Force -Path $CodexDir | Out-Null
-
-  $Block = "[mcp_servers.$ServerName]`nurl = `"$Url`"`nbearer_token_env_var = `"$EnvVar`"`n"
-  if (Test-Path $ConfigPath) {
-    $Content = Get-Content -Raw -Path $ConfigPath
-    $Pattern = "(?ms)^\[mcp_servers\." + [regex]::Escape($ServerName) + "\]\s.*?(?=^\[|\z)"
-    if ([regex]::IsMatch($Content, $Pattern)) {
-      $Content = [regex]::Replace($Content, $Pattern, $Block)
-    } else {
-      if ($Content.Length -gt 0 -and -not $Content.EndsWith("`n")) {
-        $Content += "`n"
-      }
-      $Content += "`n" + $Block
-    }
-  } else {
-    $Content = $Block
-  }
-
-  [System.IO.File]::WriteAllText($ConfigPath, $Content, [System.Text.UTF8Encoding]::new($false))
-  Write-Host "Codex config ensured: $ConfigPath"
 }
 
 function Set-CodexMcpConfigNoAuth {
@@ -157,59 +125,26 @@ function Install-RockawayBrainSkill {
 
 Write-Host ""
 Write-Host "$TeamLabel Brain MCP setup"
-Write-Host "This connects Claude Code and Codex to the read-only $TeamLabel brain."
-Write-Host ""
-Write-Host "Paste your $TeamLabel bearer token below."
-Write-Host "The input is hidden while you type."
-
-$SecureToken = Read-Host "Bearer token" -AsSecureString
-$Bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($SecureToken)
-try {
-  $Token = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($Bstr)
-} finally {
-  [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($Bstr)
-}
-
-if ([string]::IsNullOrWhiteSpace($Token)) {
-  Install-RockawayBrainSkill
-  $Claude = Get-Command claude -ErrorAction SilentlyContinue
-  if ($Claude) {
-    Invoke-NativeQuiet "claude" @("mcp", "remove", $QmdMcpName, "--scope", "user")
-    Invoke-NativeQuiet "claude" @("mcp", "add", $QmdMcpName, "--scope", "user", "--transport", "http", $QmdMcpUrl)
-  }
-  Set-ClaudeMcpConfig $QmdMcpName $QmdMcpUrl
-
-  $Codex = Get-Command codex -ErrorAction SilentlyContinue
-  if ($Codex) {
-    Invoke-NativeQuiet "codex" @("mcp", "remove", $QmdMcpName)
-    Invoke-NativeQuiet "codex" @("mcp", "add", $QmdMcpName, "--url", $QmdMcpUrl)
-  }
-
-  Set-CodexMcpConfigNoAuth $QmdMcpName $QmdMcpUrl
-  Write-Host "No token entered. Bearer-protected GBrain MCP setup was skipped."
-  Write-Host "QMD MCP configured without a token: $QmdMcpName"
-  exit 0
-}
+Write-Host "This connects local Claude Code and Codex to the read-only $TeamLabel brain over Tailscale."
+Write-Host "Do not add this as a Claude custom connector; that path connects from Anthropic's cloud."
+Write-Host "Make sure Tailscale is connected before running setup."
 
 Install-RockawayBrainSkill
-
-[Environment]::SetEnvironmentVariable($TokenEnv, $Token, "User")
-Set-Item -Path "Env:$TokenEnv" -Value $Token
 
 $Claude = Get-Command claude -ErrorAction SilentlyContinue
 if ($Claude) {
   Invoke-NativeQuiet "claude" @("mcp", "remove", $McpName, "--scope", "user")
-  Invoke-NativeQuiet "claude" @("mcp", "add", $McpName, "--scope", "user", "--transport", "http", $McpUrl, "--header", "Authorization: Bearer $Token")
+  Invoke-NativeQuiet "claude" @("mcp", "add", $McpName, "--scope", "user", "--transport", "http", $McpUrl)
   Invoke-NativeQuiet "claude" @("mcp", "remove", $QmdMcpName, "--scope", "user")
   Invoke-NativeQuiet "claude" @("mcp", "add", $QmdMcpName, "--scope", "user", "--transport", "http", $QmdMcpUrl)
 }
-Set-ClaudeMcpConfig $McpName $McpUrl $Token
+Set-ClaudeMcpConfig $McpName $McpUrl $null
 Set-ClaudeMcpConfig $QmdMcpName $QmdMcpUrl
 
 $Codex = Get-Command codex -ErrorAction SilentlyContinue
 if ($Codex) {
   Invoke-NativeQuiet "codex" @("mcp", "remove", $McpName)
-  & codex mcp add $McpName --url $McpUrl --bearer-token-env-var $TokenEnv
+  & codex mcp add $McpName --url $McpUrl
   Write-Host "Codex MCP configured: $McpName"
   Invoke-NativeQuiet "codex" @("mcp", "remove", $QmdMcpName)
   & codex mcp add $QmdMcpName --url $QmdMcpUrl
@@ -218,13 +153,11 @@ if ($Codex) {
   Write-Host "Codex CLI not found; writing Codex config directly."
 }
 
-Set-CodexMcpConfig $McpName $McpUrl $TokenEnv
+Set-CodexMcpConfigNoAuth $McpName $McpUrl
 Set-CodexMcpConfigNoAuth $QmdMcpName $QmdMcpUrl
 
 Write-Host ""
 Write-Host "Done."
-Write-Host "Token saved to your Windows user environment variable: $TokenEnv"
-Write-Host "QMD MCP configured without a token: $QmdMcpName"
 Write-Host "Restart Claude Code or Codex if they were already open."
 Write-Host ""
 Write-Host "Try asking:"

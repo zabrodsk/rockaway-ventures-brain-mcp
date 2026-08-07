@@ -1,0 +1,20 @@
+{
+  "name": "rockaway-ventures-brain",
+  "version": "1.0.0",
+  "description": "Search the private, read-only Rockaway Ventures brain.",
+  "skills": "./skills/",
+  "mcpServers": "./.codex-mcp.json",
+  "interface": {
+    "displayName": "Rockaway Ventures Brain",
+    "shortDescription": "Search Ventures memory",
+    "longDescription": "Search the private Rockaway Ventures brain and open canonical pages through team-scoped read-only services.",
+    "developerName": "Rockaway Ventures",
+    "category": "Productivity",
+    "capabilities": ["Read"],
+    "defaultPrompt": [
+      "Use the Rockaway brain to find what we know about this company.",
+      "Use the Rockaway brain to enrich this CSV."
+    ],
+    "brandColor": "#E93D2F"
+  }
+}

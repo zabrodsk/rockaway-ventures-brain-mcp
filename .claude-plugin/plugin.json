@@ -1,0 +1,10 @@
+{
+  "name": "rockaway-ventures-brain",
+  "version": "1.0.0",
+  "description": "Search the private, read-only Rockaway Ventures brain.",
+  "author": {
+    "name": "Rockaway Ventures"
+  },
+  "skills": "./skills/",
+  "mcpServers": "./.claude-mcp.json"
+}
